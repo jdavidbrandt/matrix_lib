@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -DDEBUG CMakeFiles/matrix_solver.dir/main.cpp.o -o matrix_solver  vcpkg_installed/x64-linux/debug/lib/libfmtd.a 

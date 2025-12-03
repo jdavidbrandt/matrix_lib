@@ -1,0 +1,6 @@
+# ninja log v5
+3	241	1762797923455511227	CMakeFiles/matrix_solver.dir/matrix_solver.cpp.o	be6bf863864acf6d
+222	298	1762817560566920741	matrix_solver	ed69fbc7a236d6ba
+1	222	1762817560488816655	CMakeFiles/matrix_solver.dir/main.cpp.o	a7bc5c01592e809d
+2	517	1763703657558547248	CMakeFiles/matrix_solver.dir/main.cpp.o	a7bc5c01592e809d
+517	605	1763703657648587253	matrix_solver	ed69fbc7a236d6ba

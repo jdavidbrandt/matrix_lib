@@ -1,0 +1,176 @@
+#include <iostream>
+#include <fmt/core.h>
+#include <vector>
+#include <algorithm>
+#include <cstdlib>
+
+class Matrix
+{
+public:
+    //attributes
+    std::vector<std::vector<double>> elements;
+    int dimensions;
+    double determinant = 0;
+    bool bIsHermitian;
+    bool bIsSymmetric;
+    bool bIsSquare;
+    
+    //constructor
+    Matrix(std::vector<std::vector<double>> passed_elements)
+    {
+        //there is only one initial property about a matrix, and it's that it's a row and col of numbers
+        elements = passed_elements;
+    }
+    
+
+    double GetDeterminant(Matrix& matrix)
+    {
+        //define indices, i being rows, j being columns, and dimensions
+        int n = matrix.elements.size();
+        int initial_depth = 0;
+        std::vector<int> subindices(n);
+        DescendDimensions(initial_depth, n, subindices, matrix);
+        double result = matrix.determinant;
+        return result;
+    }
+
+    //signum function (A.K.A. Sign function)  Returns 1, -1, or 0
+    template <typename T>
+    int sgn(T val){
+        return (T(0) < val) - (val < T(0));
+    }
+
+    bool bEpsilonIsEvenPermutation(int N, std::vector<int> eps_indices){
+    
+        //create a temporary vector, and sort it to look for duplicates
+        std::vector<int> temp_eps_indices = eps_indices;
+        std::sort(temp_eps_indices.begin(), temp_eps_indices.end());
+        bool bHasDuplicates = std::adjacent_find(temp_eps_indices.begin(), temp_eps_indices.end()) != temp_eps_indices.end();
+        //if it has duplicate indices, return false
+        if(bHasDuplicates)
+        {
+            return false;
+        }
+        //initialize final sign for product equation, then calculate PI(0<= i < j <= N) * sgn(a_j - a_i), where a_j and a_i are the COLUMN (j) and ROW (i) of epsilon indices that refer to levi-civita
+        int final_sign = 1;
+            for(int j = 1; j <= N-1; ++j){
+                for(int i = 0; i < N; ++i){
+                    if(i >= j){
+                        continue;
+                    }
+                    else{
+                        //perform calc only if i < j
+                        final_sign*=sgn(eps_indices[j] - eps_indices[i]);
+                    } 
+                }
+            }
+            if(final_sign == 1){   
+                //the order of indices is either cyclic or even
+                return true;
+            }
+            else{
+                //the order of indices is either anticyclic or odd
+                return false;
+            }
+    }
+
+    bool bEpsilonIsOddPermutation(int N, std::vector<int> eps_indices){
+        //create a temporary vector, and sort it to search for duplicates
+        std::vector<int> temp_eps_indices = eps_indices;
+        std::sort(temp_eps_indices.begin(), temp_eps_indices.end());
+        bool bHasDuplicateIndices = std::adjacent_find(temp_eps_indices.begin(), temp_eps_indices.end()) != temp_eps_indices.end();
+        //if it has duplicates, return false
+        if(bHasDuplicateIndices){
+            return false;
+        }
+        //initialize final sign for product equation, then calculate PI(0<= i < j <= N) * sgn(a_j - a_i), where a_j and a_i are the COLUMN (j) and ROW (i) of epsilon indices that refer to levi-civita
+        int final_sign = 1;
+        for(int j = 1; j <= N-1; ++j){
+            for(int i = 0; i < N; ++i){
+                if(i >= j){
+                    continue;
+                }
+                else{
+                    //perform calc only if i < j
+                    final_sign*=sgn(eps_indices[j] - eps_indices[i]);
+                }
+            }
+        }
+        if(final_sign == -1){
+            //the order of indices is either anticyclic or odd
+            return true;
+        }
+        else{
+            //the order of indices is either cyclic or even
+            return false;
+        }
+    }
+
+    void process_calc(const std::vector<int>& indices, Matrix& matrix){
+        
+        //create temp vector to sort, so I can throw out duplicates, saving computation time
+        std::vector<int> temp_indices;
+        std::vector<int> epsilon_indices = indices;
+        int n = matrix.elements[0].size();
+
+        //initiate and keep track of multiplier, and current sum for each loop
+        double multiplier = 1; 
+        double current_sum = 0;
+        for (int index : indices){
+            temp_indices.push_back(index);
+        }
+        //epsilon_indices.push_back(temp_indices);
+        int letter = 0;
+        // iterate through constants 0, 1, 2, ... n for einstein notation equation
+        for(int einstein_eqn_const=0; einstein_eqn_const < n; ++einstein_eqn_const){
+            multiplier *= matrix.elements[einstein_eqn_const][epsilon_indices[letter]];
+            letter+=1;
+        }
+        double epsilon;
+        if(matrix.bEpsilonIsEvenPermutation(n, epsilon_indices)){
+                epsilon = 1;
+            }
+        else if(matrix.bEpsilonIsOddPermutation(n, epsilon_indices)){
+            epsilon = -1;
+        }
+        else{
+            epsilon = 0;
+        }
+
+        current_sum+=epsilon*multiplier;
+        //add current_sum to matrix.determinant
+        matrix.determinant += current_sum;
+        return;
+}
+
+//Use recursion to create nested loops
+void DescendDimensions(int current_depth, int max_depth, std::vector<int>& current_indices, Matrix& matrix){
+    //if current_depth == max _depth, begin calculations
+    if(current_depth == max_depth){
+        process_calc(current_indices, matrix);
+        return;
+    }
+    //if current_depth != max_depth, descend further into loops
+    for (int i = 0; i<max_depth; ++i){
+        current_indices[current_depth] = i;
+        DescendDimensions(current_depth +1, max_depth,  current_indices, matrix);
+    }
+    
+}
+};
+
+
+
+
+
+int main()
+{
+    std::vector<std::vector<double>> matrix_elements = {{45,53, 23, 78, 48}, {-74, 43, 32, 1, 4}, {12, 4, -7, 3, 2}, {1,2,0,1,2},{16,4,2,5,7}};
+    Matrix matrix = Matrix(matrix_elements);
+    
+    
+    matrix.GetDeterminant(matrix);
+    std::cout<<"The determinant = "<<matrix.determinant<<std::endl;
+
+    return 0;
+}

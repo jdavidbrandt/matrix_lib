@@ -1,0 +1,3 @@
+/home/kefkameta/projects/matrix_solver/build/CMakeFiles/matrix_solver.dir
+/home/kefkameta/projects/matrix_solver/build/CMakeFiles/edit_cache.dir
+/home/kefkameta/projects/matrix_solver/build/CMakeFiles/rebuild_cache.dir
